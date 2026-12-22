@@ -120,7 +120,11 @@ export function version(): string;
 export function chip(): Chip;
 export function temperatures(): Temperatures;
 export function fans(): Fan[];
-/** @param intervalMs 0–60000, default 500. Rejects with RangeError otherwise. */
+/**
+ * @param intervalMs 0–60000, default 500. Rejects with RangeError otherwise.
+ * CPU/ANE/DRAM watts older than 3.5 s make it wait for the next counter update (up to 2.5 s more,
+ * 5 s on the first call); `sample(0)` never waits and may return null for them.
+ */
 export function sample(intervalMs?: number): Promise<Sample>;
 /**
  * CPU / GPU frequencies and usage since the previous call - returns without waiting.

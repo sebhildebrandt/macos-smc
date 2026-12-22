@@ -218,13 +218,14 @@ await smc.frequencies();
 
 ## Known Issues
 
-- On macOS 27, CPU, ANE and DRAM energy counters update only every ~2 s. The first `sample()` call may therefore return `null` for these watts; later calls reuse the last counter update.
+- On macOS 27, CPU, ANE and DRAM energy counters update only every ~2.1 s. `sample()` returns the last value while it is younger than 3.5 s, otherwise it waits for the next counter update: up to 2.5 s beyond `intervalMs` (5 s on the first call). These watts are the average since the previous counter update used, so they repeat between updates. `sample(0)` never waits and may return `null`. Poll in a loop (`await sample(); await sleep(ms)`) rather than with `setInterval`, so calls do not overlap.
 - Verified on M5 Max. M1–M4 and Ultra are implemented from public reverse-engineering sources (see [docs/smc-keys.md](docs/smc-keys.md)). Reports from other chips are welcome via [issues][issues-url].
 
 ## News and Changes
 
 | Version | Date       | Comment                         |
 | ------- | ---------- | ------------------------------- |
+| 1.3.0   | 2026-12-22 | `sample()` waits for fresh CPU/ANE/DRAM watts instead of `null` |
 | 1.2.0   | 2026-11-16 | added `noCache(fd)`             |
 | 1.1.1   | 2026-11-16 | `frequencies()` fix after pauses |
 | 1.1.0   | 2026-11-16 | added `frequencies()`           |
