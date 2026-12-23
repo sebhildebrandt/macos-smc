@@ -237,16 +237,10 @@ await smc.frequencies();
 
 ### Release Info
 
-```
-npm run build && npm test
-npx biome check .
-npm pack --dry-run
+1. Add a row for the new version to the table above and commit it.
+2. Run `npm version patch` (or `minor` / `major`) on a real Mac: builds, tests, tags and pushes.
 
-npm version patch/minor/major
-git push
-git push --tags
-npm publish
-```
+The tag triggers the [CI workflow](.github/workflows/ci.yml), which tests again, publishes to npm and creates the GitHub release with the text from the table.
 
 ## Credits
 

@@ -40,7 +40,10 @@
   "scripts": {
     "install": "node-gyp rebuild",
     "build": "node-gyp rebuild",
-    "test": "node test/test.js && node test/fixture-m1.js && node test/fixture-watts.js"
+    "test": "node test/test.js && npm run test:fixtures",
+    "test:fixtures": "node test/fixture-m1.js && node test/fixture-watts.js",
+    "preversion": "npm run build && npm test && biome check .",
+    "postversion": "git push --follow-tags"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.2"
