@@ -64,7 +64,14 @@ static int get_sample(napi_env env, napi_value v, void** out) {
          napi_get_value_external(env, v, out) == napi_ok;
 }
 
-static void release_sample(napi_env env, void* data, void* hint) { CFRelease((CFDictionaryRef)data); }
+// Approximate native size of a sample (measured on M5 Max), reported so the GC sees the memory.
+#define SAMPLE_BYTES (35 * 1024)
+
+static void release_sample(napi_env env, void* data, void* hint) {
+  int64_t total;
+  CFRelease((CFDictionaryRef)data);
+  napi_adjust_external_memory(env, -SAMPLE_BYTES, &total);
+}
 
 static napi_value js_ir_sample(napi_env env, napi_callback_info info) {
   napi_value res;
@@ -78,6 +85,8 @@ static napi_value js_ir_sample(napi_env env, napi_callback_info info) {
     napi_get_null(env, &res);
     return res;
   }
+  int64_t total;
+  napi_adjust_external_memory(env, SAMPLE_BYTES, &total);
   napi_type_tag_object(env, res, &SAMPLE_TAG);
   return res;
 }

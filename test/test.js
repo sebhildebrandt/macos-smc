@@ -61,11 +61,11 @@ const inRange = (v, lo, hi) => v === null || (v >= lo && v <= hi);
   assert.ok(s.cpu.watts > 0, 'no CPU power');
   assert.ok(inRange(s.system.watts, 0, 500));
 
-  // stale watts (> 3.5 s): waits for the next counter update instead of returning null
+  // stale watts (> 3.5 s): waits for counter updates instead of returning null
   await new Promise((r) => setTimeout(r, 4000));
   const late = await smc.sample(500);
   assert.ok(late.cpu.watts !== null, 'cpu watts null after a pause');
-  assert.ok(late.interval <= 3200, 'sample() waited too long');
+  assert.ok(late.interval <= 5700, 'sample() waited too long');
   // fresh watts: sample(0) returns them without waiting
   const quick = await smc.sample(0);
   assert.ok(quick.cpu.watts !== null && quick.interval < 100);

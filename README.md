@@ -149,44 +149,42 @@ await smc.frequencies();
 ]
 </pre></details></td></tr>
   <tr><td><code>sample(intervalMs = 500)</code></td><td>CPU MHz / usage (total, per tier, per core), GPU MHz / usage, CPU / GPU / ANE / DRAM watts, system / adapter / SoC heat watts</td><td>IOReport, IORegistry, SMC</td></tr>
-  <tr><td><code>frequencies()</code></td><td>CPU MHz / usage (total, per tier, per core incl. min / max MHz), GPU MHz / usage - measured since the previous call, returns without waiting (first call, or after a pause > 5 s, measures ~100 ms)</td><td>IOReport, IORegistry</td></tr>
-  <tr><td><code>noCache(fd)</code></td><td>disables the unified buffer cache for a file descriptor opened by node (fcntl F_NOCACHE) - e.g. for real disk throughput measurements. Set it before writing: already cached pages are not evicted. Returns true on success</td><td>fcntl</td></tr>
   <tr><td></td><td colspan="2"><details><pre>
 {
-  "interval": 1007,
+  "interval": 3365,
   "cpu": {
-    "mhz": 4370,
-    "usage": 78,
-    "watts": null,
+    "mhz": 1890,
+    "usage": 4.3,
+    "watts": 0.55,
     "tiers": [
       {
         "name": "Super",
         "cores": 6,
-        "mhz": 4572,
+        "mhz": 2618,
         "maxMhz": 4608,
-        "usage": 80.6
+        "usage": 4.4
       },
       {
         "name": "Performance",
         "cores": 12,
-        "mhz": 4264,
+        "mhz": 1515,
         "maxMhz": 4380,
-        "usage": 76.7
+        "usage": 4.3
       }
     ],
     "cores": [
       {
         "name": "MCPU00",
         "tier": "Performance",
-        "mhz": 4186,
-        "usage": 83.1
+        "mhz": 1500,
+        "usage": 13.4
       },
       ...
       {
         "name": "PCPU0",
         "tier": "Super",
-        "mhz": 4545,
-        "usage": 83.2
+        "mhz": 2697,
+        "usage": 12.6
       },
       ...
     ]
@@ -194,22 +192,24 @@ await smc.frequencies();
   "gpu": {
     "mhz": 338,
     "maxMhz": 1620,
-    "usage": 2.9,
-    "watts": 0.03
+    "usage": 5.3,
+    "watts": 0.06
   },
   "ane": {
-    "watts": null
+    "watts": 0
   },
   "dram": {
-    "watts": null
+    "watts": 0.15
   },
   "system": {
-    "watts": 7,
+    "watts": 4.03,
     "adapterWatts": 0,
-    "socHeatWatts": 36.12
+    "socHeatWatts": 1.74
   }
 }
 </pre></details></td></tr>
+  <tr><td><code>frequencies()</code></td><td>CPU MHz / usage (total, per tier, per core incl. min / max MHz), GPU MHz / usage - measured since the previous call, returns without waiting (first call, or after a pause > 5 s, measures ~100 ms)</td><td>IOReport, IORegistry</td></tr>
+  <tr><td><code>noCache(fd)</code></td><td>disables the unified buffer cache for a file descriptor opened by node (fcntl F_NOCACHE) - e.g. for real disk throughput measurements. Set it before writing: already cached pages are not evicted. Returns true on success</td><td>fcntl</td></tr>
 </table>
 
 - Unavailable values are `null`. Fanless machines return `[]` from `fans()`.
@@ -218,17 +218,19 @@ await smc.frequencies();
 
 ## Known Issues
 
-- On macOS 27, CPU, ANE and DRAM energy counters update only every ~2.1 s. `sample()` returns the last value while it is younger than 3.5 s, otherwise it waits for the next counter update: up to 2.5 s beyond `intervalMs` (5 s on the first call). These watts are the average since the previous counter update used, so they repeat between updates. `sample(0)` never waits and may return `null`. Poll in a loop (`await sample(); await sleep(ms)`) rather than with `setInterval`, so calls do not overlap.
+- On macOS 27, CPU, ANE and DRAM energy counters update only every ~2.1 s. `sample()` returns the last value while it is younger than 3.5 s, otherwise it waits for the next counter update: up to 2.5 s beyond `intervalMs` (5 s on the first call or more than 5 s after the last counter update used). These watts are the average since the previous counter update used, so they repeat between updates. `sample(0)` never waits and may return `null` for them; MHz, usage and GPU watts need two readings and are always `null` there - use `frequencies()` for MHz / usage without waiting. Poll in a loop (`await sample(); await sleep(ms)`) rather than with `setInterval`, so calls do not overlap.
 - Verified on M5 Max. M1–M4 and Ultra are implemented from public reverse-engineering sources (see [docs/smc-keys.md](docs/smc-keys.md)). Reports from other chips are welcome via [issues][issues-url].
 
 ## News and Changes
 
 | Version | Date       | Comment                         |
 | ------- | ---------- | ------------------------------- |
+| 1.3.1   | 2026-12-23 | `temperatures()` / `fans()` without SMC access return `null` / `[]`, no stale watts after pauses |
 | 1.3.0   | 2026-12-22 | `sample()` waits for fresh CPU/ANE/DRAM watts instead of `null` |
 | 1.2.0   | 2026-11-16 | added `noCache(fd)`             |
 | 1.1.1   | 2026-11-16 | `frequencies()` fix after pauses |
 | 1.1.0   | 2026-11-16 | added `frequencies()`           |
+| 1.0.2   | 2026-09-26 | `null` for unavailable GPU MHz and SMC watts |
 | 1.0.1   | 2026-09-26 | code refinements / refactorings |
 | 1.0.0   | 2026-09-26 | first major relase              |
 | 0.1.0   | 2026-09-25 | initial release                 |

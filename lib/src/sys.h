@@ -8,7 +8,7 @@ typedef struct {
   uint32_t* words;  // raw little-endian u32 words
 } sys_prop_t;
 
-// Reads pmgr voltage-states* / acc-clusters / clusters data properties. Caller frees with sys_free_props.
+// Reads pmgr voltage-states* / acc-clusters data properties. Caller frees with sys_free_props.
 int sys_pmgr_props(sys_prop_t** out, size_t* count);
 void sys_free_props(sys_prop_t* p, size_t count);
 

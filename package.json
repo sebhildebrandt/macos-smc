@@ -40,7 +40,7 @@
   "scripts": {
     "install": "node-gyp rebuild",
     "build": "node-gyp rebuild",
-    "test": "node test/test.js && node test/fixture-m1.js"
+    "test": "node test/test.js && node test/fixture-m1.js && node test/fixture-watts.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.2"

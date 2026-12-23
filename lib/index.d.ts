@@ -123,7 +123,9 @@ export function fans(): Fan[];
 /**
  * @param intervalMs 0–60000, default 500. Rejects with RangeError otherwise.
  * CPU/ANE/DRAM watts older than 3.5 s make it wait for the next counter update (up to 2.5 s more,
- * 5 s on the first call); `sample(0)` never waits and may return null for them.
+ * 5 s on the first call or more than 5 s after the last counter update used).
+ * `sample(0)` never waits: MHz, usage and GPU watts are always null (they need two readings),
+ * CPU/ANE/DRAM watts may be. Use `frequencies()` for MHz / usage without waiting.
  */
 export function sample(intervalMs?: number): Promise<Sample>;
 /**

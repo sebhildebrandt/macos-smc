@@ -15,7 +15,7 @@ static void collect(const void* key, const void* value, void* ctx) {
   if (CFGetTypeID(key) != CFStringGetTypeID() || CFGetTypeID(value) != CFDataGetTypeID()) return;
   char name[64];
   if (!CFStringGetCString(key, name, sizeof(name), kCFStringEncodingUTF8)) return;
-  if (strncmp(name, "voltage-states", 14) != 0 && strcmp(name, "acc-clusters") != 0 && strcmp(name, "clusters") != 0)
+  if (strncmp(name, "voltage-states", 14) != 0 && strcmp(name, "acc-clusters") != 0)
     return;
   if (c->used == c->cap) {
     size_t cap = c->cap ? c->cap * 2 : 32;
